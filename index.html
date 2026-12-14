@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta y Catas · Filtro de Alérgenos</title>
+  <style>
+    :root { --navy:#121e42; --accent:#7a2033; --teal:#0c6f86; --green:#2e7d4f; --bg:#faf8f5; --card:#fff; --text:#1e293b; --muted:#5b6472; --border:#e5dfd5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:linear-gradient(135deg,var(--navy),var(--accent)); color:#fff; padding:24px 16px; text-align:center; }
+    header h1 { margin:0 0 6px; font-size:1.48rem; }
+    header p { margin:0 0 6px; color:#f3e8ea; font-size:0.94rem; }
+    .horario { font-size:0.85rem; opacity:0.9; margin-bottom:14px; }
+    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; font-size:0.93rem; border:none; cursor:pointer; }
+    .btn-wa { background:var(--green); color:#fff; }
+    .btn-maps { background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.4); }
+    main { max-width:760px; margin:0 auto; padding:18px 14px 40px; }
+    .panel { background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; }
+    .lbl { font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+    .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .fbtn { min-height:38px; padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--navy); font-weight:600; cursor:pointer; }
+    .fbtn.activo { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .alergs { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:#fdfaf7; font-size:0.88rem; cursor:pointer; }
+    .contador { font-size:0.85rem; color:var(--muted); margin:0 0 12px; }
+    .lista { display:grid; gap:14px; }
+    .tarjeta { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 2px 8px rgba(18,30,66,0.04); }
+    .top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .tarjeta h2 { margin:0; font-size:1.08rem; color:var(--navy); }
+    .precio { font-weight:800; color:var(--accent); font-size:1.05rem; }
+    .detalle { font-size:0.84rem; color:var(--teal); font-weight:600; margin:4px 0 8px; }
+    .tarjeta p { margin:0 0 10px; color:var(--muted); font-size:0.93rem; }
+    .tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .tag { font-size:0.78rem; padding:3px 9px; border-radius:999px; background:#fbeee6; color:#9a3412; font-weight:600; }
+    .libre { background:#e9f5ee; color:#2e7d4f; }
+    .btn-item { background:#e9f5ee; color:#1f5c39; min-height:40px; padding:8px 14px; font-size:0.88rem; }
+    .vacio { text-align:center; padding:26px; background:#fff; border-radius:14px; border:1px dashed var(--border); color:var(--muted); }
+    footer { text-align:center; padding:18px; color:var(--muted); font-size:0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="titulo"></h1>
+    <p id="subtitulo"></p>
+    <div id="horario" class="horario"></div>
+    <div class="acciones">
+      <a id="btn-wa" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp Directo</a>
+      <a id="btn-maps" class="btn btn-maps" target="_blank" rel="noopener">Cómo llegar</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="lbl">Categoría</div>
+      <div id="filtros-cat" class="filtros"></div>
+      <div class="lbl">Ocultar opciones con alérgenos</div>
+      <div id="filtros-al" class="alergs"></div>
+    </section>
+    <div id="contador" class="contador"></div>
+    <section id="lista" class="lista"></section>
+  </main>
+
+  <footer>Carta y catálogo digital · Lista para código QR</footer>
+
+  <script>
+    // ===============================================================
+    // EDITA AQUÍ LOS DATOS DE TU NEGOCIO (precios, catas o platos)
+    // ===============================================================
+    const DATOS_NEGOCIO = {
+      nombre: "Carta y Catas · Tu Negocio en León",
+      subtitulo: "Filtra por categoría o alérgenos y reserva por WhatsApp",
+      horario: "Miércoles a Domingo · 12:00 a 22:00",
+      whatsapp: "34600000000",
+      maps: "https://maps.google.com/?q=Leon,Espana",
+      alergenos: ["Gluten", "Lactosa", "Frutos secos", "Sulfitos"],
+      categorias: [
+        { id: "todos", nombre: "Todo" },
+        { id: "catas", nombre: "Catas y Visitas" },
+        { id: "platos", nombre: "Para Compartir" },
+        { id: "tienda", nombre: "Tienda Local" }
+      ],
+      items: [
+        { categoria: "catas", titulo: "Cata Comentada de 3 Vinos DO León", precio: "18 € / pers.", detalle: "1 h 15 min · Incluye queso y cecina", descripcion: "Recorrido guiado con degustación de Albarín y Prieto Picudo.", alergenos: ["Sulfitos", "Lactosa"] },
+        { categoria: "catas", titulo: "Visita Familiar + Degustación sin Alcohol", precio: "12 € / pers.", detalle: "1 h · Niños gratis hasta 10 años", descripcion: "Elaboración tradicional con mosto natural y productos locales.", alergenos: [] },
+        { categoria: "platos", titulo: "Tabla de Cecina de León IGP y Queso Curado", precio: "16,50 €", detalle: "Ideal para 2–3 personas", descripcion: "Corte fino al momento con aceite de oliva virgen extra.", alergenos: ["Lactosa"] },
+        { categoria: "platos", titulo: "Croquetas Caseras de Boletus y Jamón (6 uds.)", precio: "11,00 €", detalle: "Hechas a diario", descripcion: "Bechamel suave con setas de temporada.", alergenos: ["Gluten", "Lactosa"] },
+        { categoria: "tienda", titulo: "Estuche Regalo · Miel Cruda + 2 Botellas", precio: "32,00 €", detalle: "Para llevar o regalar", descripcion: "Selección artesanal de productores de la zona.", alergenos: ["Sulfitos"] }
+      ]
+    };
+
+    // --- Lógica automática ---
+    document.getElementById("titulo").textContent = DATOS_NEGOCIO.nombre;
+    document.getElementById("subtitulo").textContent = DATOS_NEGOCIO.subtitulo;
+    document.getElementById("horario").textContent = DATOS_NEGOCIO.horario;
+    document.getElementById("btn-wa").href = "https://wa.me/" + DATOS_NEGOCIO.whatsapp + "?text=" + encodeURIComponent("Hola, escribo desde la carta/catálogo QR:");
+    document.getElementById("btn-maps").href = DATOS_NEGOCIO.maps;
+
+    let catActiva = "todos";
+    const excluidos = new Set();
+
+    const cCat = document.getElementById("filtros-cat");
+    cCat.innerHTML = DATOS_NEGOCIO.categorias.map(c =>
+      `<button class="fbtn${c.id === "todos" ? " activo" : ""}" data-cat="${c.id}">${c.nombre}</button>`
+    ).join("");
+
+    const cAl = document.getElementById("filtros-al");
+    cAl.innerHTML = DATOS_NEGOCIO.alergenos.map(a =>
+      `<label class="chip"><input type="checkbox" value="${a}"> Sin ${a}</label>`
+    ).join("");
+
+    function pintar() {
+      const ok = DATOS_NEGOCIO.items.filter(it =>
+        (catActiva === "todos" || it.categoria === catActiva) &&
+        [...excluidos].every(al => !it.alergenos.includes(al))
+      );
+      document.getElementById("contador").textContent = "Mostrando " + ok.length + " opciones";
+      const lista = document.getElementById("lista");
+      if (!ok.length) { lista.innerHTML = '<div class="vacio">No hay opciones con esos filtros.</div>'; return; }
+      lista.innerHTML = ok.map(it => {
+        const tags = it.alergenos.length
+          ? it.alergenos.map(a => `<span class="tag">Contiene ${a}</span>`).join("")
+          : '<span class="tag libre">Sin alérgenos principales</span>';
+        const wa = "https://wa.me/" + DATOS_NEGOCIO.whatsapp + "?text=" + encodeURIComponent("Hola, quiero consultar/reservar: " + it.titulo + " (" + it.precio + ")");
+        return `<article class="tarjeta">
+          <div class="top"><h2>${it.titulo}</h2><span class="precio">${it.precio}</span></div>
+          <div class="detalle">${it.detalle}</div>
+          <p>${it.descripcion}</p>
+          <div class="tags">${tags}</div>
+          <a class="btn btn-item" target="_blank" rel="noopener" href="${wa}">Consultar por WhatsApp</a>
+        </article>`;
+      }).join("");
+    }
+    cCat.addEventListener("click", e => {
+      if (!e.target.matches(".fbtn")) return;
+      catActiva = e.target.dataset.cat;
+      cCat.querySelectorAll(".fbtn").forEach(b => b.classList.remove("activo"));
+      e.target.classList.add("activo");
+      pintar();
+    });
+    cAl.addEventListener("change", e => {
+      if (!e.target.matches("input")) return;
+      if (e.target.checked) excluidos.add(e.target.value); else excluidos.delete(e.target.value);
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>
